@@ -1,0 +1,23 @@
+.dashboard {
+  width: 100%;
+}
+
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: #fff5f5;
+  border: 1px solid #feb2b2;
+  border-radius: var(--radius-sm);
+  color: var(--error);
+  margin-bottom: var(--spacing-md);
+  
+  svg {
+    flex-shrink: 0;
+  }
+  
+  span {
+    font-size: 14px;
+  }
+}

@@ -1,0 +1,139 @@
+<div class="table-container">
+  <div class="table-header">
+    <h2 class="table-title">{{ title }}</h2>
+    <button class="btn btn-primary" (click)="addNew.emit()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" [innerHTML]="getActionIcon('add')">
+      </svg>
+      Añadir Nuevo
+    </button>
+  </div>
+
+  <div class="table-wrapper" *ngIf="!loading; else loadingTemplate">
+    <table class="data-table" *ngIf="sortedData.length > 0; else emptyTemplate">
+      <thead>
+        <tr>
+          <th 
+            *ngFor="let column of columns"
+            [class.sortable]="column.sortable"
+            [style.width]="column.width"
+            (click)="onSort(column)">
+            <div class="th-content">
+              <span>{{ column.label }}</span>
+              <div class="sort-indicator" *ngIf="column.sortable">
+                <svg 
+                  width="12" 
+                  height="12" 
+                  viewBox="0 0 24 24" 
+                  fill="none" 
+                  stroke="currentColor" 
+                  stroke-width="2"
+                  [class.active]="sortColumn === column.key && sortDirection === 'asc'">
+                  <polyline points="6,9 12,15 18,9"></polyline>
+                </svg>
+                <svg 
+                  width="12" 
+                  height="12" 
+                  viewBox="0 0 24 24" 
+                  fill="none" 
+                  stroke="currentColor" 
+                  stroke-width="2"
+                  [class.active]="sortColumn === column.key && sortDirection === 'desc'">
+                  <polyline points="18,15 12,9 6,15"></polyline>
+                </svg>
+              </div>
+            </div>
+          </th>
+          <th class="actions-column" *ngIf="actions.length > 0">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of paginatedData; trackBy: trackByFn" class="table-row">
+          <td *ngFor="let column of columns" 
+              [class]="getStatusClass(item[column.key], column.type)">
+            {{ formatValue(item[column.key], column.type) }}
+          </td>
+          <td class="actions-cell" *ngIf="actions.length > 0">
+            <div class="action-buttons">
+              <button 
+                *ngFor="let action of actions"
+                class="btn-icon"
+                [class]="'btn-' + (action.color || 'primary')"
+                [title]="action.label"
+                (click)="onActionClick(action.action, item)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" [innerHTML]="getActionIcon(action.icon)">
+                </svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Paginación -->
+    <div class="pagination-container" *ngIf="shouldShowPagination && !loading">
+      <div class="pagination-info">
+        <span>Mostrando {{ startIndex }} - {{ endIndex }} de {{ sortedData.length }} registros</span>
+        <div class="page-size-selector">
+          <label for="pageSizeSelect">Registros por página:</label>
+          <select 
+            id="pageSizeSelect"
+            class="page-size-select"
+            [value]="pageSize"
+            (change)="onPageSizeChange(+$any($event.target).value)">
+            <option *ngFor="let option of pageSizeOptions" [value]="option">
+              {{ option }}
+            </option>
+          </select>
+        </div>
+      </div>
+      <div class="pagination-controls">
+        <button 
+          class="pagination-btn" 
+          [disabled]="currentPage === 1"
+          (click)="previousPage()"
+          title="Página anterior">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        
+        <div class="pagination-pages">
+          <button 
+            *ngFor="let page of getPageNumbers()"
+            class="pagination-page-btn"
+            [class.active]="page === currentPage"
+            (click)="goToPage(page)">
+            {{ page }}
+          </button>
+        </div>
+        
+        <button 
+          class="pagination-btn" 
+          [disabled]="currentPage === totalPages"
+          (click)="nextPage()"
+          title="Página siguiente">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #loadingTemplate>
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Cargando datos...</p>
+    </div>
+  </ng-template>
+
+  <ng-template #emptyTemplate>
+    <div class="empty-state">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+        <path d="M9 9h6v6H9z"></path>
+        <path d="M21 15V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"></path>
+      </svg>
+      <p>{{ emptyMessage }}</p>
+    </div>
+  </ng-template>
+</div>

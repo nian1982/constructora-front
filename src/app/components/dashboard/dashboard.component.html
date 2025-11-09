@@ -1,0 +1,36 @@
+<div class="dashboard">
+  <div *ngIf="error" class="error-message">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="15" y1="9" x2="9" y2="15"></line>
+      <line x1="9" y1="9" x2="15" y2="15"></line>
+    </svg>
+    <span>{{ error }}</span>
+  </div>
+
+  <app-table
+    *ngIf="currentConfig && !loading"
+    [data]="data"
+    [columns]="getColumns()"
+    [title]="currentConfig.title"
+    [loading]="loading"
+    [emptyMessage]="'No hay ' + currentType + ' disponibles'"
+    (actionClick)="onActionClick($event)"
+    (addNew)="onAddNew()">
+  </app-table>
+
+  <!-- Modal de Login -->
+  <app-login-modal
+    *ngIf="showLoginModal"
+    (loginSuccess)="onLoginSuccess()"
+    (close)="onLoginClose()">
+  </app-login-modal>
+
+  <!-- Modal de Crear Solicitud -->
+  <app-create-solicitud-modal
+    *ngIf="showCreateModal"
+    [show]="showCreateModal"
+    (close)="onCreateClose()"
+    (created)="onSolicitudCreated()">
+  </app-create-solicitud-modal>
+</div>

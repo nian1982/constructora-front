@@ -1,0 +1,99 @@
+<div class="modal-overlay" *ngIf="show" (click)="onClose()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Crear Nueva Solicitud</h2>
+      <button class="close-btn" (click)="onClose()" type="button">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <form [formGroup]="solicitudForm" (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label for="coordenadaX">Coordenada X</label>
+          <input
+            id="coordenadaX"
+            type="number"
+            step="any"
+            formControlName="coordenadaX"
+            class="form-control"
+            [class.error]="coordenadaX?.invalid && coordenadaX?.touched"
+            placeholder="Ej: 60.0">
+          <span class="error-message" *ngIf="coordenadaX?.invalid && coordenadaX?.touched">
+            <span *ngIf="coordenadaX?.errors?.['required']">La coordenada X es requerida</span>
+            <span *ngIf="coordenadaX?.errors?.['pattern']">Debe ser un número válido</span>
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label for="coordenadaY">Coordenada Y</label>
+          <input
+            id="coordenadaY"
+            type="number"
+            step="any"
+            formControlName="coordenadaY"
+            class="form-control"
+            [class.error]="coordenadaY?.invalid && coordenadaY?.touched"
+            placeholder="Ej: -90.0">
+          <span class="error-message" *ngIf="coordenadaY?.invalid && coordenadaY?.touched">
+            <span *ngIf="coordenadaY?.errors?.['required']">La coordenada Y es requerida</span>
+            <span *ngIf="coordenadaY?.errors?.['pattern']">Debe ser un número válido</span>
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label for="fechaSolicitud">Fecha de Solicitud</label>
+          <input
+            id="fechaSolicitud"
+            type="datetime-local"
+            formControlName="fechaSolicitud"
+            class="form-control"
+            [class.error]="fechaSolicitud?.invalid && fechaSolicitud?.touched">
+          <span class="error-message" *ngIf="fechaSolicitud?.invalid && fechaSolicitud?.touched">
+            La fecha de solicitud es requerida
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label for="construccionId">Tipo de Construcción</label>
+          <select
+            id="construccionId"
+            formControlName="construccionId"
+            class="form-control"
+            [class.error]="construccionId?.invalid && construccionId?.touched">
+            <option value="">Selecciona una construcción</option>
+            <option *ngFor="let construccion of construcciones" [value]="construccion.id">
+              {{ construccion.tipo }}
+            </option>
+          </select>
+          <span class="error-message" *ngIf="construccionId?.invalid && construccionId?.touched">
+            Debes seleccionar un tipo de construcción
+          </span>
+        </div>
+
+        <div class="error-alert" *ngIf="error">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span>{{ error }}</span>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" (click)="onClose()" [disabled]="loading">
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="solicitudForm.invalid || loading">
+            <span *ngIf="loading">Creando...</span>
+            <span *ngIf="!loading">Crear Solicitud</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
